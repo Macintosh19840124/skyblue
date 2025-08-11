@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Bonjour! — フランス語ラボ</title>
+<style>
+:root{
+  --bg:#0e0f13; --panel:#141622; --panel-2:#1b1e2c; --text:#e9ecf1; --muted:#aab3c0;
+  --brand:#6ee7ff; --accent:#ffd166; --good:#35d49a; --bad:#ff6b6b; --warn:#f2a900;
+  --ring: 0 0 0 2px rgba(110,231,255,.35), 0 8px 20px rgba(110,231,255,.15);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Helvetica Neue", Arial, "Apple Color Emoji","Segoe UI Emoji";
+  color:var(--text); background: radial-gradient(1200px 600px at 80% -10%, #1b1e2c 0%, #0e0f13 60%);
+}
+header{
+  position:sticky; top:0; z-index:5; backdrop-filter: blur(8px);
+  background:linear-gradient(180deg, rgba(20,22,34,.85), rgba(20,22,34,.65));
+  border-bottom:1px solid #24283a;
+}
+.container{max-width:1100px; margin:0 auto; padding:20px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{
+  width:36px;height:36px; border-radius:10px; background:
+  conic-gradient(from 180deg at 50% 50%, var(--brand), #9ff9ff 30%, #5ed9ff 60%, var(--brand) 100%);
+  box-shadow: var(--ring);
+}
+.brand h1{font-size:20px;margin:0}
+nav.tabs{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap}
+.tabs button{
+  background:var(--panel-2); color:var(--text); border:1px solid #2a2f45;
+  padding:10px 14px; border-radius:12px; cursor:pointer; transition:.2s transform ease, .2s background;
+}
+.tabs button.active{background:linear-gradient(180deg,#202436,#181b28); outline:none; box-shadow: var(--ring)}
+.grid{
+  display:grid; gap:18px; grid-template-columns: 1.2fr .8fr; margin-top:18px;
+}
+@media (max-width:900px){ .grid{grid-template-columns:1fr} }
+.panel{
+  background:linear-gradient(180deg,#151825,#0f111a); border:1px solid #22263a;
+  padding:18px; border-radius:var(--radius); box-shadow: 0 12px 30px rgba(0,0,0,.25);
+}
+.panel h2{margin:0 0 10px 0; font-size:18px}
+.kpis{display:flex; gap:12px; flex-wrap:wrap}
+.kpi{
+  flex:1 1 160px; background:linear-gradient(180deg,#191c2b,#131625);
+  border:1px solid #22263a; padding:14px; border-radius:12px;
+}
+.kpi .label{color:var(--muted); font-size:12px}
+.kpi .value{font-size:22px; margin-top:6px}
+.badge{display:inline-flex; gap:6px; align-items:center; padding:6px 10px; border-radius:999px;
+  background:#10131f; border:1px solid #22263a; color:var(--muted); font-size:12px}
+.controls{display:flex; gap:10px; flex-wrap:wrap}
+button.primary{
+  background:linear-gradient(180deg,#23b1ff,#1994d6); color:#00131a; border:none; padding:10px 14px;
+  border-radius:12px; font-weight:700; cursor:pointer; box-shadow: var(--ring); transition:.15s transform ease;
+}
+button.primary:active{transform: translateY(1px)}
+button.ghost{
+  background:var(--panel-2); border:1px solid #2a2f45; color:var(--text); padding:10px 14px; border-radius:12px; cursor:pointer;
+}
+.row{display:flex; gap:14px; flex-wrap:wrap}
+input[type="range"]{width:150px}
+hr.sep{border:none; border-top:1px dashed #2a2f45; margin:14px 0}
+.flashcard{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:260px;
+  border-radius:16px; border:1px solid #2a2f45; background:radial-gradient(600px 240px at 60% -20%, #1f2340 0%, #141725 60%);
+  text-align:center; padding:20px;
+}
+.word{font-size:40px; letter-spacing:.5px}
+.sub{color:var(--muted)}
+.actions{display:flex; gap:10px; margin-top:10px}
+.actions button{padding:10px 14px; border-radius:12px; border:1px solid #2a2f45; background:#111423; color:var(--text); cursor:pointer}
+.actions button.good{border-color:#214e3d; background:#0f1a17; color:#9ff4c8}
+.actions button.bad{border-color:#4e2121; background:#1a0f10; color:#ffb3b3}
+.quiz{display:flex; flex-direction:column; gap:10px}
+.quiz .q{font-size:18px}
+.quiz .choices{display:grid; gap:10px; grid-template-columns:1fr 1fr}
+@media (max-width:700px){ .quiz .choices{grid-template-columns:1fr} }
+.choice{
+  padding:12px; background:#121528; border:1px solid #2a2f45; border-radius:12px; cursor:pointer;
+}
+.choice.correct{border-color:#234b36; background:#0f1a16}
+.choice.wrong{border-color:#4b2323; background:#1a1010}
+.toast{
+  position:fixed; left:50%; transform:translateX(-50%); bottom:24px; background:#11182a; color:var(--text);
+  border:1px solid #284a63; padding:10px 14px; border-radius:999px; box-shadow: var(--ring); display:none; z-index:20;
+}
+.small{font-size:12px; color:var(--muted)}
+canvas#game{
+  width:100%; height:420px; background:linear-gradient(180deg,#0f1420,#0b0e16);
+  border:1px solid #22263a; border-radius:16px;
+}
+.legend{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+.legend .dot{width:14px;height:14px;border-radius:4px;display:inline-block}
+.dot.mouse{background:#aee3ff}
+.dot.cheese{background:#ffd166}
+footer{padding:28px 20px; color:var(--muted); text-align:center}
+a.link{color:var(--brand); text-decoration:none; border-bottom:1px dashed rgba(110,231,255,.5)}
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"></div>
+      <h1>Bonjour! — フランス語ラボ</h1>
+      <span class="badge" id="streakBadge" title="連続学習日数">🔥 0日連続</span>
+      <span class="badge" id="xpBadge" title="累計XP">⭐ 0 XP</span>
+    </div>
+    <nav class="tabs">
+      <button class="active" data-tab="dashboard">ダッシュボード</button>
+      <button data-tab="flashcards">フラッシュカード</button>
+      <button data-tab="quiz">クイズ</button>
+      <button data-tab="game">ゲーム（マウス & チーズ）</button>
+      <button data-tab="settings">設定</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section id="dashboard" class="grid tab">
+    <div class="panel">
+      <h2>今日の進捗</h2>
+      <div class="kpis">
+        <div class="kpi"><div class="label">今日の学習</div><div class="value" id="todaySummary">—</div></div>
+        <div class="kpi"><div class="label">今日のXP</div><div class="value" id="todayXP">0</div></div>
+        <div class="kpi"><div class="label">既習単語</div><div class="value" id="knownCount">0</div></div>
+        <div class="kpi"><div class="label">総クイズ正答率</div><div class="value" id="accRate">—</div></div>
+      </div>
+      <hr class="sep" />
+      <div class="controls">
+        <button class="primary" onclick="goTab('flashcards')">フラッシュカード開始</button>
+        <button class="ghost" onclick="goTab('quiz')">クイズに挑戦</button>
+        <button class="ghost" onclick="goTab('game')">ゲームで学ぶ 🧀</button>
+      </div>
+      <p class="small">ヒント：何かアクティビティを行うと<strong>連続学習</strong>が更新されます。つまり「明日の自分」が助かるやつです。</p>
+    </div>
+    <div class="panel">
+      <h2>最近の出来事</h2>
+      <ul id="activityLog" style="list-style:none; padding-left:0; margin:0; display:flex; flex-direction:column; gap:8px"></ul>
+    </div>
+  </section>
+
+  <section id="flashcards" class="tab" style="display:none">
+    <div class="panel">
+      <h2>フラッシュカード</h2>
+      <div class="flashcard" id="card">
+        <div class="sub" id="cardPos">—</div>
+        <div class="word" id="cardWord">—</div>
+        <div class="sub" id="cardHint">クリック/タップで意味を表示</div>
+        <div class="sub" id="cardMeaning" style="display:none">—</div>
+        <div class="actions">
+          <button onclick="speakCurrent('fr')" title="フランス語で再生">🔊 FR</button>
+          <button onclick="speakCurrent('en')" title="日本語訳を音声で">🔊 JP</button>
+          <button class="good" onclick="gradeCard(true)">わかった</button>
+          <button class="bad" onclick="gradeCard(false)">あとで</button>
+          <button onclick="nextCard()">次へ ↦</button>
+        </div>
+      </div>
+      <p class="small">※ 単語は軽い間隔反復（SRS）で並び替えられます。音声が出ない場合は、ページを操作してからもう一度お試しください。</p>
+    </div>
+  </section>
+
+  <section id="quiz" class="tab" style="display:none">
+    <div class="panel">
+      <h2>クイズ（4択）</h2>
+      <div class="quiz" id="quizBox">
+        <div class="q" id="quizQ">—</div>
+        <div class="choices" id="quizChoices"></div>
+        <div class="row">
+          <button class="ghost" onclick="nextQuiz()">次の問題</button>
+          <span class="badge" id="quizStats">0問 / 正解0</span>
+        </div>
+      </div>
+      <p class="small">コツ：迷ったら音で覚えるのもアリ。<button class="ghost" onclick="speak(textCurrent.fr,'fr')">🔊聴く</button></p>
+    </div>
+  </section>
+
+  <section id="game" class="tab" style="display:none">
+    <div class="panel">
+      <h2>ゲーム：Mouse & Cheese 🐭🧀</h2>
+      <div class="legend">
+        <span class="dot mouse"></span> マウス（あなた）
+        <span class="dot cheese"></span> チーズ（食べると語彙＋音声）
+        <span class="badge">← 矢印キー / WASD で操作</span>
+      </div>
+      <canvas id="game" width="800" height="480" aria-label="学習ゲームキャンバス"></canvas>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" onclick="startGame()">スタート / リスタート</button>
+        <button class="ghost" onclick="pauseGame()">一時停止</button>
+        <span class="badge" id="gameHUD">スコア 0 | 長さ 1 | 速度 1.0x</span>
+      </div>
+      <p class="small">チーズを食べるたび、フランス語の新しい単語を<strong>音声で</strong>、画面上にも表示します。食べ過ぎ注意（語彙が太ります）。</p>
+      <div id="wordFlash" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <section id="settings" class="tab" style="display:none">
+    <div class="panel">
+      <h2>設定</h2>
+      <div class="row">
+        <label>音声速度 <input id="rate" type="range" min="0.6" max="1.4" step="0.05" value="1"/></label>
+        <label>音声ピッチ <input id="pitch" type="range" min="0.8" max="1.4" step="0.05" value="1"/></label>
+        <button class="ghost" onclick="testVoice()">音声テスト</button>
+      </div>
+      <hr class="sep"/>
+      <div class="row">
+        <button class="ghost" onclick="exportData()">データを書き出す（JSON）</button>
+        <button class="ghost" onclick="importDataDialog()">読み込む</button>
+        <button class="ghost" onclick="resetAll()">すべてリセット</button>
+      </div>
+      <p class="small">データはこの端末のブラウザに保存されます。別端末で使うときは「書き出し → 読み込み」をどうぞ。</p>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<footer>
+  作: あなた専用の学習ラボ。<span aria-hidden="true">✨</span> <a class="link" href="#" onclick="scrollTo(0,0)">トップへ戻る</a>
+</footer>
+
+<script>
+/* =========================
+   単語データ（適量サンプル）
+   fr: フランス語, en: 日本語訳, pos: 品詞, ex: 例
+   ========================= */
+const WORDS = [
+  {fr:"bonjour", en:"こんにちは", pos:"間投詞", ex:"Bonjour, ça va ?"},
+  {fr:"merci", en:"ありがとう", pos:"間投詞", ex:"Merci beaucoup !"},
+  {fr:"s'il vous plaît", en:"お願いします", pos:"句", ex:"Un café, s'il vous plaît."},
+  {fr:"oui", en:"はい", pos:"副詞", ex:"Oui, d'accord."},
+  {fr:"non", en:"いいえ", pos:"副詞", ex:"Non, merci."},
+  {fr:"pardon", en:"ごめんなさい/失礼", pos:"名詞", ex:"Pardon, je suis en retard."},
+  {fr:"au revoir", en:"さようなら", pos:"句", ex:"Au revoir et à bientôt !"},
+  {fr:"à bientôt", en:"またね", pos:"句", ex:"À bientôt !"},
+  {fr:"je", en:"私（主語）", pos:"代名詞", ex:"Je m'appelle…"},
+  {fr:"tu", en:"君（主語）", pos:"代名詞", ex:"Tu vas bien ?"},
+  {fr:"il", en:"彼/それ", pos:"代名詞", ex:"Il est tard."},
+  {fr:"elle", en:"彼女/それ", pos:"代名詞", ex:"Elle arrive."},
+  {fr:"nous", en:"私たち", pos:"代名詞", ex:"Nous habitons à Tokyo."},
+  {fr:"vous", en:"あなた/あなた方", pos:"代名詞", ex:"Vous parlez anglais ?"},
+  {fr:"ils", en:"彼ら", pos:"代名詞", ex:"Ils sont prêts."},
+  {fr:"être", en:"〜である", pos:"動詞", ex:"Je suis étudiant."},
+  {fr:"avoir", en:"持つ/ある", pos:"動詞", ex:"J'ai un livre."},
+  {fr:"faire", en:"する/作る", pos:"動詞", ex:"Je fais du sport."},
+  {fr:"aller", en:"行く", pos:"動詞", ex:"Je vais à l'école."},
+  {fr:"manger", en:"食べる", pos:"動詞", ex:"Je mange du fromage."},
+  {fr:"boire", en:"飲む", pos:"動詞", ex:"Je bois de l'eau."},
+  {fr:"fromage", en:"チーズ", pos:"名詞", ex:"J'aime le fromage."},
+  {fr:"pain", en:"パン", pos:"名詞", ex:"Du pain, s'il vous plaît."},
+  {fr:"eau", en:"水", pos:"名詞", ex:"Un verre d'eau."},
+  {fr:"café", en:"コーヒー", pos:"名詞", ex:"Un café noir."},
+  {fr:"thé", en:"お茶", pos:"名詞", ex:"Un thé vert."},
+  {fr:"pomme", en:"りんご", pos:"名詞", ex:"Une pomme rouge."},
+  {fr:"fromagerie", en:"チーズ屋", pos:"名詞", ex:"À la fromagerie."},
+  {fr:"bonjour tout le monde", en:"皆さんこんにちは", pos:"句", ex:"Bonjour tout le monde !"},
+  {fr:"excusez-moi", en:"すみません", pos:"句", ex:"Excusez-moi, où est la gare ?"},
+  {fr:"combien", en:"いくら/どれくらい", pos:"副詞", ex:"Ça coûte combien ?"},
+  {fr:"où", en:"どこ", pos:"副詞", ex:"Où est la toilette ?"},
+  {fr:"quand", en:"いつ", pos:"副詞", ex:"Quand part le train ?"},
+  {fr:"pourquoi", en:"なぜ", pos:"副詞", ex:"Pourquoi pas ?"},
+  {fr:"comment", en:"どのように", pos:"副詞", ex:"Comment ça marche ?"},
+  {fr:"bien", en:"よく/良い", pos:"副詞/形容詞", ex:"C'est bien."},
+  {fr:"mal", en:"悪く", pos:"副詞", ex:"Je dors mal."},
+  {fr:"grand", en:"大きい/背が高い", pos:"形容詞", ex:"Un grand café."},
+  {fr:"petit", en:"小さい/少し", pos:"形容詞", ex:"Un petit pain."},
+  {fr:"beau", en:"美しい", pos:"形容詞", ex:"Un beau film."}
+];
+/* ====== 状態 & 保存 ====== */
+const LS_KEY = "frlab_state_v1";
+const initState = () => ({
+  xp:0, known:new Set(), quiz:{q:0, correct:0}, streak:{last:"", count:0}, todayXP:0,
+  log:[], // {time, text}
+  srs: WORDS.map((w,i)=>({i, ef:2.5, ivl:0, due:Date.now()})), // 簡易SRS
+  seenIdx:0
+});
+let state = loadState();
+function loadState(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(LS_KEY));
+    if(!raw) return initState();
+    raw.known = new Set(raw.known||[]);
+    return raw;
+  }catch(e){ return initState(); }
+}
+function saveState(){ const out = {...state, known:[...state.known]}; localStorage.setItem(LS_KEY, JSON.stringify(out)); }
+function logActivity(text){
+  state.log.unshift({time:new Date().toISOString(), text});
+  state.log = state.log.slice(0,20);
+  saveState(); renderDashboard();
+}
+function grantXP(n){
+  state.xp += n; state.todayXP += n;
+  touchStreak();
+  saveState(); renderDashboard();
+}
+function touchStreak(){
+  const today = (new Date()).toISOString().slice(0,10);
+  const last = state.streak.last;
+  if(last === today) return;
+  const yesterday = new Date(Date.now()-86400000).toISOString().slice(0,10);
+  if(last === yesterday) state.streak.count += 1; else state.streak.count = 1;
+  state.streak.last = today;
+}
+/* ====== タブ ====== */
+const tabButtons = [...document.querySelectorAll('.tabs button')];
+const tabs = [...document.querySelectorAll('.tab')];
+function goTab(id){
+  tabButtons.forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
+  tabs.forEach(s=>s.style.display = (s.id===id)? (s.id==='dashboard'?'grid':'block') : 'none');
+  if(id==='quiz') nextQuiz();
+  if(id==='flashcards') loadCard();
+}
+tabButtons.forEach(b=>b.addEventListener('click', ()=>goTab(b.dataset.tab)));
+/* ====== UI 更新 ====== */
+function renderDashboard(){
+  document.getElementById('streakBadge').textContent = `🔥 ${state.streak.count}日連続`;
+  document.getElementById('xpBadge').textContent = `⭐ ${state.xp} XP`;
+  document.getElementById('todayXP').textContent = state.todayXP;
+  document.getElementById('knownCount').textContent = state.known.size;
+  const acc = state.quiz.q? Math.round(state.quiz.correct/state.quiz.q*100)+'%':'—';
+  document.getElementById('accRate').textContent = acc;
+  const today = (new Date()).toISOString().slice(0,10);
+  const todayActs = state.log.filter(l=>l.time.slice(0,10)===today).length;
+  document.getElementById('todaySummary').textContent = `${todayActs}件の学習`;
+  // log list
+  const ul = document.getElementById('activityLog');
+  ul.innerHTML = state.log.map(l=>{
+    const d = new Date(l.time);
+    const hh = d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    return `<li>📝 <span class="small">${hh}</span> ${escapeHTML(l.text)}</li>`;
+  }).join('') || '<li class="small">まだ記録がありません</li>';
+}
+function toast(msg, ms=1600){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display='inline-flex';
+  setTimeout(()=>t.style.display='none', ms);
+}
+function escapeHTML(s){ return s.replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+/* ====== 音声 ====== */
+let voices=[];
+function loadVoices(){
+  voices = speechSynthesis.getVoices();
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}else{
+  console.warn('Speech synthesis not supported.');
+}
+function speak(text, lang='fr'){
+  if(!('speechSynthesis' in window)){ toast('音声非対応ブラウザです'); return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = (lang==='fr')?'fr-FR':'ja-JP';
+  u.rate = Number(document.getElementById('rate').value);
+  u.pitch = Number(document.getElementById('pitch').value);
+  // できればフランス語ボイスを選択
+  const prefer = voices.find(v=>v.lang.startsWith(lang==='fr'?'fr':'ja'));
+  if(prefer) u.voice = prefer;
+  speechSynthesis.cancel(); // 重なり防止
+  speechSynthesis.speak(u);
+}
+function testVoice(){ speak("Bonjour ! Bienvenue dans votre laboratoire de français.", 'fr'); }
+/* ====== フラッシュカード（簡易SRS） ====== */
+let currentIndex = 0;
+let showMeaning = false;
+let textCurrent = WORDS[0];
+function srsPick(){
+  // 期限が早い順に軽く並べ替え
+  const now = Date.now();
+  const pool = state.srs
+    .filter(n=>n.due <= now)
+    .sort((a,b)=>a.due-b.due)
+    .slice(0,10);
+  const pick = pool.length? pool[Math.floor(Math.random()*pool.length)] : state.srs[Math.floor(Math.random()*state.srs.length)];
+  return pick;
+}
+function loadCard(){
+  const node = srsPick();
+  currentIndex = node.i;
+  textCurrent = WORDS[currentIndex];
+  showMeaning = false;
+  document.getElementById('cardWord').textContent = textCurrent.fr;
+  document.getElementById('cardPos').textContent = textCurrent.pos || '';
+  document.getElementById('cardMeaning').style.display='none';
+  document.getElementById('cardMeaning').textContent = `${textCurrent.en}  —  例: ${textCurrent.ex||''}`;
+  document.getElementById('cardHint').style.display='';
+}
+document.getElementById('card').addEventListener('click', ()=>{
+  showMeaning = !showMeaning;
+  document.getElementById('cardMeaning').style.display = showMeaning?'':'none';
+  document.getElementById('cardHint').style.display = showMeaning?'none':'';
+});
+function gradeCard(good){
+  // SM-2風だが超簡略
+  const node = state.srs.find(n=>n.i===currentIndex);
+  let q = good?5:2;
+  node.ef = Math.max(1.3, node.ef + (0.1 - (5-q)*(0.08 + (5-q)*0.02)));
+  node.ivl = good? (node.ivl===0?1: Math.round(node.ivl*node.ef)) : 0;
+  const days = good? Math.max(1,node.ivl): 0.3; // 失敗は7時間後くらい
+  node.due = Date.now() + days*86400000;
+  if(good){ state.known.add(currentIndex); grantXP(5); logActivity(`カード：${textCurrent.fr} をクリア`); speak(textCurrent.fr,'fr'); }
+  else { logActivity(`カード：${textCurrent.fr} を復習へ`); }
+  saveState(); loadCard();
+}
+function nextCard(){ loadCard(); }
+/* ====== クイズ ====== */
+function rand(n){ return Math.floor(Math.random()*n); }
+let quizAnswerIdx = -1;
+function nextQuiz(){
+  // 問題文：フランス語→日本語
+  const idx = rand(WORDS.length);
+  textCurrent = WORDS[idx];
+  document.getElementById('quizQ').innerHTML = `「<strong>${escapeHTML(textCurrent.fr)}</strong>」の意味は？`;
+  const options = new Set([textCurrent.en]);
+  while(options.size<4){
+    const r = WORDS[rand(WORDS.length)].en;
+    options.add(r);
+  }
+  const shuffled = [...options].sort(()=>Math.random()-0.5);
+  quizAnswerIdx = shuffled.indexOf(textCurrent.en);
+  const box = document.getElementById('quizChoices');
+  box.innerHTML = '';
+  shuffled.forEach((opt,i)=>{
+    const div = document.createElement('div'); div.className='choice'; div.textContent = opt;
+    div.onclick = ()=>{
+      if(div.classList.contains('correct') || div.classList.contains('wrong')) return;
+      state.quiz.q++;
+      if(i===quizAnswerIdx){
+        div.classList.add('correct'); toast('正解！ +10 XP'); grantXP(10); state.quiz.correct++; state.known.add(idx); speak(textCurrent.fr,'fr');
+      }else{
+        div.classList.add('wrong'); toast(`答えは「${textCurrent.en}」`); speak(textCurrent.en,'en');
+      }
+      saveState(); renderDashboard(); document.getElementById('quizStats').textContent = `${state.quiz.q}問 / 正解${state.quiz.correct}`;
+      logActivity(`クイズ：${textCurrent.fr} → ${i===quizAnswerIdx?'正解':'不正解'}`);
+    };
+    box.appendChild(div);
+  });
+  document.getElementById('quizStats').textContent = `${state.quiz.q}問 / 正解${state.quiz.correct}`;
+}
+/* ====== スネーク改：Mouse & Cheese ====== */
+const game = {
+  running:false, paused:false, cell:20, cols:0, rows:0,
+  dir:{x:1,y:0}, nextDir:{x:1,y:0}, snake:[], cheese:{x:0,y:0},
+  score:0, speed:6, eaten:0, tick:0, vocabIdx:0
+};
+const cvs = document.getElementById('game');
+const ctx = cvs.getContext('2d');
+function startGame(){
+  game.cols = Math.floor(cvs.width / game.cell);
+  game.rows = Math.floor(cvs.height / game.cell);
+  game.snake = [{x:Math.floor(game.cols/3), y:Math.floor(game.rows/2)}];
+  game.dir = {x:1,y:0}; game.nextDir = {x:1,y:0};
+  game.score=0; game.eaten=0; game.speed=6; game.tick=0; game.vocabIdx=0;
+  placeCheese(); game.running=true; game.paused=false;
+  updateHUD(); loop();
+  logActivity('ゲーム開始'); touchStreak(); saveState(); renderDashboard();
+}
+function pauseGame(){ game.paused = !game.paused; logActivity(game.paused?'一時停止':'再開'); }
+function placeCheese(){
+  game.cheese = {x: rand(game.cols), y: rand(game.rows)};
+}
+function drawRect(x,y,color){
+  ctx.fillStyle = color; ctx.fillRect(x*game.cell+1, y*game.cell+1, game.cell-2, game.cell-2);
+}
+function loop(){
+  if(!game.running) return;
+  requestAnimationFrame(loop);
+  if(game.paused) return;
+  const interval = Math.max(60, Math.floor(1000/(game.speed)));
+  if(perfNow() - game.tick < interval) return;
+  game.tick = perfNow();
+
+  // 進行
+  game.dir = game.nextDir;
+  const head = {x:game.snake[0].x + game.dir.x, y:game.snake[0].y + game.dir.y};
+  // 端をラップ
+  head.x = (head.x + game.cols) % game.cols;
+  head.y = (head.y + game.rows) % game.rows;
+
+  // 自己衝突？
+  if(game.snake.some((p,idx)=> idx>0 && p.x===head.x && p.y===head.y)){
+    gameOver(); return;
+  }
+  game.snake.unshift(head);
+
+  // チーズ取得？
+  if(head.x===game.cheese.x && head.y===game.cheese.y){
+    game.score += 10; game.eaten += 1; grantXP(5);
+    showWordFromGame();
+    placeCheese();
+    // スピード微増
+    game.speed = Math.min(16, game.speed + 0.4);
+  }else{
+    game.snake.pop();
+  }
+
+  // 描画
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  // 背景グリッド薄く
+  ctx.globalAlpha = .08; ctx.fillStyle="#6ee7ff";
+  for(let x=0;x<game.cols;x++){ ctx.fillRect(x*game.cell,0,1,cvs.height); }
+  for(let y=0;y<game.rows;y++){ ctx.fillRect(0,y*game.cell,cvs.width,1); }
+  ctx.globalAlpha = 1;
+  // チーズ
+  drawRect(game.cheese.x, game.cheese.y, '#ffd166');
+  // スネーク（マウス）
+  game.snake.forEach((p,i)=> drawRect(p.x,p.y, i===0? '#aee3ff' : '#6ecbff'));
+  updateHUD();
+}
+function updateHUD(){
+  document.getElementById('gameHUD').textContent = `スコア ${game.score} | 長さ ${game.snake.length} | 速度 ${game.speed.toFixed(1)}x`;
+}
+function gameOver(){
+  game.running=false;
+  toast('ゲームオーバー！'); logActivity(`ゲーム終了：スコア ${game.score}`);
+}
+function perfNow(){ return (performance && performance.now)? performance.now() : Date.now(); }
+window.addEventListener('keydown', e=>{
+  const k = e.key.toLowerCase();
+  const map = {arrowup:{x:0,y:-1}, w:{x:0,y:-1}, arrowdown:{x:0,y:1}, s:{x:0,y:1}, arrowleft:{x:-1,y:0}, a:{x:-1,y:0}, arrowright:{x:1,y:0}, d:{x:1,y:0}};
+  if(map[k]){
+    const nd = map[k];
+    // 逆走禁止
+    if(game.dir.x + nd.x !== 0 || game.dir.y + nd.y !== 0) game.nextDir = nd;
+    e.preventDefault();
+  }
+});
+function showWordFromGame(){
+  // 既習以外を優先して提示
+  const poolIdx = WORDS.map((_,i)=>i).filter(i=>!state.known.has(i));
+  const pick = poolIdx.length? poolIdx[rand(poolIdx.length)] : rand(WORDS.length);
+  const w = WORDS[pick];
+  const box = document.getElementById('wordFlash');
+  box.innerHTML = `<div class="badge">🧀 ${escapeHTML(w.fr)} — ${escapeHTML(w.en)}</div>`;
+  speak(w.fr,'fr');
+  logActivity(`ゲームで単語：${w.fr}`);
+}
+/* ====== 設定・データIO ====== */
+function exportData(){
+  const blob = new Blob([localStorage.getItem(LS_KEY) || '{}'], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='frlab_data.json'; a.click();
+  URL.revokeObjectURL(url);
+}
+function importDataDialog(){
+  const inp = document.createElement('input'); inp.type='file'; inp.accept='application/json';
+  inp.onchange = ()=>{
+    const f = inp.files[0]; if(!f) return;
+    const rdr = new FileReader();
+    rdr.onload = ()=>{
+      try{
+        const obj = JSON.parse(rdr.result);
+        localStorage.setItem(LS_KEY, JSON.stringify(obj));
+        state = loadState(); renderDashboard(); toast('読み込み完了');
+      }catch(e){ toast('JSON読み込みエラー'); }
+    };
+    rdr.readAsText(f);
+  };
+  inp.click();
+}
+function resetAll(){
+  if(!confirm('本当にすべての学習データをリセットしますか？')) return;
+  localStorage.removeItem(LS_KEY);
+  state = initState(); saveState(); renderDashboard(); toast('リセットしました');
+}
+/* ====== 初期化 ====== */
+function fitCanvas(){
+  // レイアウト幅にフィット（高解像度でもピクセルは整数倍に）
+  const cssW = cvs.clientWidth;
+  const scale = Math.round(window.devicePixelRatio||1);
+  cvs.width = Math.floor(cssW*scale);
+  cvs.height = Math.floor(420*scale);
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.scale(scale, scale);
+}
+window.addEventListener('resize', fitCanvas);
+fitCanvas();
+renderDashboard();
+goTab('dashboard');
+</script>
+</body>
+</html>
